@@ -1,8 +1,8 @@
 module ZarrCompressorJPH
 
 using OpenJPH
-using Zarr
-import Zarr.Codecs.V3Codecs as V3Codecs
+using ZarrCore
+import ZarrCore.Codecs.V3Codecs as V3Codecs
 import JSON
 
 """
@@ -111,22 +111,22 @@ function zcreate_htj2k(::Type{T}, dims::Integer...;
         path::Union{String, Nothing} = nothing,
         fill_value = zero(T)) where T
     N = length(dims)
-    pipeline = Zarr.V3Pipeline((), codec, ())
-    cke = Zarr.ChunkKeyEncoding('/', true)
-    md = Zarr.MetadataV3{T, N, typeof(pipeline), typeof(cke)}(
+    pipeline = ZarrCore.V3Pipeline((), codec, ())
+    cke = ZarrCore.ChunkKeyEncoding('/', true)
+    md = ZarrCore.MetadataV3{T, N, typeof(pipeline), typeof(cke)}(
         3, "array",
         NTuple{N, Int}(dims),
         NTuple{N, Int}(chunks),
-        Zarr.typestr3(T),
+        ZarrCore.typestr3(T),
         pipeline,
         fill_value,
         cke
     )
-    store = path === nothing ? Zarr.DictStore() : Zarr.DirectoryStore(path)
-    v = Zarr.ZarrFormat(Val(3))
-    Zarr.writemetadata(v, store, "", md)
-    Zarr.writeattrs(v, store, "", Dict())
-    Zarr.ZArray(md, store, "", Dict(), true)
+    store = path === nothing ? ZarrCore.DictStore() : ZarrCore.DirectoryStore(path)
+    v = ZarrCore.ZarrFormat(Val(3))
+    ZarrCore.writemetadata(v, store, "", md)
+    ZarrCore.writeattrs(v, store, "", Dict())
+    ZarrCore.ZArray(md, store, "", Dict(), true)
 end
 
 function _parse_htj2k_config(config)

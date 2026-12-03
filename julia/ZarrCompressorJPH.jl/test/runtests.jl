@@ -1,6 +1,6 @@
 using ZarrCompressorJPH
-using Zarr
-import Zarr.Codecs.V3Codecs as V3Codecs
+using ZarrCore
+import ZarrCore.Codecs.V3Codecs as V3Codecs
 using Test
 import JSON
 
