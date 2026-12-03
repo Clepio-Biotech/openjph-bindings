@@ -1,6 +1,6 @@
 """Cross-language Zarr interop (Python writer).
 
-Writes the same uint16 array twice: once with a plain (default) codec and once
+Writes the same uint16 array twice: once with a plain (uncompressed) codec and once
 with OpenJPHCodec. ``jl_read.jl`` then reads both in Julia and asserts they are
 identical. Comparing the HTJ2K store against the plain store isolates *codec*
 correctness from Zarr.jl's axis-order convention (Zarr.jl reverses dimension
@@ -16,6 +16,7 @@ import numpy as np
 import zarr
 
 from jp15.codecs.zarr import OpenJPHCodec
+from zarr.codecs import BytesCodec
 
 
 def main(outdir: str) -> None:
@@ -28,8 +29,9 @@ def main(outdir: str) -> None:
         store = f"{outdir}/py_{name}.zarr"
         shutil.rmtree(store, ignore_errors=True)
         kw: dict = dict(store=store, shape=(H, W), chunks=(H, W), dtype="uint16")
-        if codecs is not None:
-            kw["codecs"] = codecs
+        # The plain store is uncompressed: the Julia side reads it with ZarrCore alone,
+        # which has no zstd (zarr-python's default compressor).
+        kw["codecs"] = codecs if codecs is not None else [BytesCodec()]
         arr = zarr.create(**kw)
         arr[:] = data
         assert np.array_equal(arr[:], data), f"{name}: python round-trip not exact"
@@ -46,8 +48,9 @@ def main(outdir: str) -> None:
         store = f"{outdir}/py_{name}.zarr"
         shutil.rmtree(store, ignore_errors=True)
         kw = dict(store=store, shape=(Z, H, W), chunks=(1, H, W), dtype="uint16")
-        if codecs is not None:
-            kw["codecs"] = codecs
+        # The plain store is uncompressed: the Julia side reads it with ZarrCore alone,
+        # which has no zstd (zarr-python's default compressor).
+        kw["codecs"] = codecs if codecs is not None else [BytesCodec()]
         arr = zarr.create(**kw)
         arr[:] = data3d
         assert np.array_equal(arr[:], data3d), f"{name}: python round-trip not exact"

@@ -1,6 +1,6 @@
 name = "ZarrCompressorJPH"
 uuid = "ff79b597-a8c9-4721-ab00-e93bd1206762"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["DarioSarra <dariosarra@gmail.com>"]
 
 [deps]
