@@ -5,7 +5,7 @@
 # HTJ2K codec preserves data across the language boundary (independent of
 # Zarr.jl's dimension-order convention). Exits non-zero on mismatch so CI fails.
 
-using Zarr, ZarrCompressorJPH
+using ZarrCore, ZarrCompressorJPH   # the codec package's own environment: ZarrCore, no compressors
 
 outdir = ARGS[1]
 zp = zopen("$outdir/py_plain.zarr", "r"; zarr_format = 3)[:, :]
