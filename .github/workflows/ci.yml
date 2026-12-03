@@ -8,6 +8,16 @@ on:
   pull_request:
     branches:
       - main
+    # `ready_for_review`: a draft pull request runs nothing (every root job below checks `draft`);
+    # CI runs once when it is marked ready, then on every push. Iterate on a fix in a draft and
+    # run only the workflow it touches by hand (e.g. `gh workflow run python.yml --ref <branch>
+    # -f only-os=windows-11-arm`).
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# A push to a pull request cancels the run of its previous commit.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
 
@@ -15,6 +25,7 @@ jobs:
 
   # ------------------------------
   generic-lint:
+    if: ${{ !github.event.pull_request.draft }}
     name: 'Generic lint of the repo'
     runs-on: ubuntu-latest
     steps:
@@ -26,6 +37,7 @@ jobs:
 
   # ------------------------------
   generic-version-check:
+    if: ${{ !github.event.pull_request.draft }}
     name: 'Generic version check'
     runs-on: ubuntu-latest
     steps:
@@ -72,6 +84,7 @@ jobs:
 
   # ------------------------------
   native-done:
+    if: ${{ !github.event.pull_request.draft }}
     name: Native
     permissions:
       contents: write
@@ -79,6 +92,7 @@ jobs:
 
   # ------------------------------
   python-done:
+    if: ${{ !github.event.pull_request.draft }}
     name: Python
     permissions:
       id-token: write
@@ -86,10 +100,12 @@ jobs:
 
   # ------------------------------
   julia-openjph:
+    if: ${{ !github.event.pull_request.draft }}
     name: Julia OpenJPH.jl
     uses: ./.github/workflows/julia-openjph.yml
 
   julia-zarrcompressorjph:
+    if: ${{ !github.event.pull_request.draft }}
     name: Julia ZarrCompressorJPH.jl
     uses: ./.github/workflows/julia-zarrcompressorjph.yml
 
